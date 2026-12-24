@@ -1,0 +1,19 @@
+class_id,class_name,class_category,class_group
+1,CTP,Long-tail,Direct insurance
+2,Commercial motor,Short-tail property,Direct insurance
+3,Consumer credit,Other,Direct insurance
+4,Cyber,Long-tail,Direct insurance
+5,Directors and officers,Long-tail,Direct insurance
+6,Domestic motor,Short-tail property,Direct insurance
+7,Employers liability,Long-tail,Direct insurance
+8,Fire and ISR,Short-tail property,Direct insurance
+9,Householders,Short-tail property,Direct insurance
+10,Marine and aviation,Other,Direct insurance
+11,Mortgage,Mortgage,Direct insurance
+12,Non-proportional reinsurance,Inwards reinsurance,Inwards reinsurance
+13,Other accident,Other,Direct insurance
+14,Other direct,Other,Direct insurance
+15,Professional indemnity,Long-tail,Direct insurance
+16,Proportional reinsurance,Inwards reinsurance,Inwards reinsurance
+17,Public and product liability,Long-tail,Direct insurance
+18,Travel,Other,Direct insurance
