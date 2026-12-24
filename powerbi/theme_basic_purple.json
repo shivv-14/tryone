@@ -1,0 +1,33 @@
+{
+  "name": "BasicPurple",
+  "dataColors": [
+    "#6B4FA0",
+    "#1F1F1F",
+    "#C9A6F5",
+    "#8C8C8C",
+    "#D9822B",
+    "#4A7A8C",
+    "#A3A3A3",
+    "#8E6BBF"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#1F1F1F",
+  "tableAccent": "#6B4FA0",
+  "good": "#5B8C5A",
+  "neutral": "#D9822B",
+  "bad": "#B3392F",
+  "textClasses": {
+    "label": {
+      "fontFace": "Segoe UI",
+      "color": "#1F1F1F"
+    },
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "color": "#1F1F1F"
+    },
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "color": "#1F1F1F"
+    }
+  }
+}

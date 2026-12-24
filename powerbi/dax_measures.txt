@@ -1,0 +1,116 @@
+// Total insurance revenue, national rows only
+Revenue =
+SUM(fact_national[revenue])
+
+// Total claims / total revenue. Revenue is left out where claims are masked
+Loss Ratio =
+VAR total_claims = CALCULATE(SUM(fact_national[claims]), NOT ISBLANK(fact_national[revenue]))
+VAR matching_revenue = CALCULATE(SUM(fact_national[revenue]), NOT ISBLANK(fact_national[claims]))
+RETURN DIVIDE(total_claims, matching_revenue)
+
+// Total insurance service expense / total revenue. The expense already includes claims
+Combined Ratio =
+VAR total_expense = CALCULATE(SUM(fact_national[expense]), NOT ISBLANK(fact_national[revenue]))
+VAR matching_revenue = CALCULATE(SUM(fact_national[revenue]), NOT ISBLANK(fact_national[expense]))
+RETURN DIVIDE(total_expense, matching_revenue)
+
+// Revenue minus expense, only where expense is known
+Service Result =
+CALCULATE(SUM(fact_national[revenue]), NOT ISBLANK(fact_national[expense])) - SUM(fact_national[expense])
+
+// Same rule as Loss Ratio, but from the state table
+State Loss Ratio =
+VAR total_claims = CALCULATE(SUM(fact_state[claims]), NOT ISBLANK(fact_state[revenue]))
+VAR matching_revenue = CALCULATE(SUM(fact_state[revenue]), NOT ISBLANK(fact_state[claims]))
+RETURN DIVIDE(total_claims, matching_revenue)
+
+// December and March quarters
+Storm Loss Ratio =
+CALCULATE([State Loss Ratio], dim_quarter[season] = "Storm")
+
+// June and September quarters
+Cool Loss Ratio =
+CALCULATE([State Loss Ratio], dim_quarter[season] = "Cool")
+
+// Storm minus cool, in percentage points
+Storm Gap =
+([Storm Loss Ratio] - [Cool Loss Ratio]) * 100
+
+// Cell colour for the state table
+State Loss Colour =
+IF([State Loss Ratio] > 1, "#F2B8B5", IF([State Loss Ratio] > 0.8, "#FBE3C0", "#FFFFFF"))
+
+// Lowest Loss Ratio
+Lowest Loss Ratio =
+MINX(VALUES(dim_quarter[quarter_end]), [Loss Ratio])
+
+// Highest Loss Ratio
+Highest Loss Ratio =
+MAXX(VALUES(dim_quarter[quarter_end]), [Loss Ratio])
+
+// Standard deviation of the quarterly loss ratio, in percentage points
+Movement =
+STDEVX.S(VALUES(dim_quarter[quarter_end]), [Loss Ratio]) * 100
+
+// 1 = moves the most
+Movement Rank =
+IF(NOT ISBLANK([Movement]), RANKX(ALLSELECTED(dim_class[class_name]), [Movement], , DESC))
+
+// Value chosen on the slider (0 to 50), changed to a percentage
+Claims Rise =
+DIVIDE(SELECTEDVALUE(claims_rise[claims_rise], 0), 100)
+
+// Start point for the what if. Uses rows where claims and expense are both known
+Combined Ratio Now =
+VAR known = FILTER(fact_national, NOT ISBLANK(fact_national[claims]) && NOT ISBLANK(fact_national[expense]))
+RETURN DIVIDE(SUMX(known, fact_national[expense]), SUMX(known, fact_national[revenue]))
+
+// Combined ratio if claims go up by the slider value and nothing else changes
+Combined Ratio After Rise =
+VAR known = FILTER(fact_national, NOT ISBLANK(fact_national[claims]) && NOT ISBLANK(fact_national[expense]))
+VAR extra_claims = SUMX(known, fact_national[claims]) * [Claims Rise]
+RETURN DIVIDE(SUMX(known, fact_national[expense]) + extra_claims, SUMX(known, fact_national[revenue]))
+
+// Claims rise that takes the combined ratio to 100%
+Rise To Reach 100% =
+VAR known = FILTER(fact_national, NOT ISBLANK(fact_national[claims]) && NOT ISBLANK(fact_national[expense]))
+RETURN DIVIDE(SUMX(known, fact_national[revenue]) - SUMX(known, fact_national[expense]), SUMX(known, fact_national[claims]))
+
+// Quarters where the class lost money
+Quarters Over 100% =
+COUNTROWS(FILTER(VALUES(dim_quarter[quarter_end]), [Combined Ratio] > 1)) + 0
+
+// June 2026 quarter
+Latest Combined Ratio =
+CALCULATE([Combined Ratio], dim_quarter[quarter_end] = DATE(2026, 6, 30))
+
+// My own simple rule, not an APRA rule
+Watch Level =
+VAR ratio = [Combined Ratio]
+VAR bad_quarters = [Quarters Over 100%]
+RETURN
+    IF(ISBLANK(ratio), BLANK(),
+        SWITCH(TRUE(),
+            ratio >= 0.90 || bad_quarters >= 2, "High",
+            ratio >= 0.85 || bad_quarters = 1, "Medium",
+            "Low"))
+
+// Watch Colour
+Watch Colour =
+SWITCH([Watch Level], "High", "#F2B8B5", "Medium", "#FBE3C0", "Low", "#DCEBDC")
+
+// Combined Colour
+Combined Colour =
+IF([Combined Ratio] > 1, "#F2B8B5", IF([Combined Ratio] >= 0.9, "#FBE3C0", "#FFFFFF"))
+
+// Values Checked
+Values Checked =
+COUNTROWS(data_quality)
+
+// Masked Values
+Masked Values =
+SUM(data_quality[is_masked]) + 0
+
+// Masked values / all values used in this report
+Masked Share =
+DIVIDE([Masked Values], [Values Checked])

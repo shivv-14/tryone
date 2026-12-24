@@ -1,0 +1,80 @@
+expression ProjectFolder = "C:\Projects\insurance-dashboard\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+expression RawData =
+		let
+		    // read the original APRA file (the file itself is never changed)
+		    Source = Excel.Workbook(File.Contents(ProjectFolder & "data\raw\Quarterly general insurance performance statistics database September 2023 to June 2026.xlsx"), null, true),
+		    DatabaseSheet = Source{[Item="Database",Kind="Sheet"]}[Data],
+		    Headers = Table.PromoteHeaders(DatabaseSheet, [PromoteAllScalars=true]),
+		    KeepColumns = Table.SelectColumns(Headers, {"Reporting Period", "Data item", "Class of business", "Class of business category", "Class of business group", "State and territory", "Value"}),
+		    Rename = Table.RenameColumns(KeepColumns, {{"Reporting Period", "quarter_end"}, {"Data item", "data_item"}, {"Class of business", "class_name"}, {"Class of business category", "class_category"}, {"Class of business group", "class_group"}, {"State and territory", "state_name"}, {"Value", "value"}}),
+		    // short names for the 6 data items used
+		    Items = #table({"data_item", "measure_name"}, {
+		        {"Insurance revenue, by class of business", "revenue"},
+		        {"Insurance service expense -  Incurred claims, by class of business", "claims"},
+		        {"Insurance service expense, by class of business", "expense"},
+		        {"Insurance service result before reinsurance contracts held, by class of business", "service_result"},
+		        {"Insurance revenue, by class of business and state/territory", "revenue"},
+		        {"Incurred claims, by class of business and state/territory", "claims"}}),
+		    KeepItems = Table.NestedJoin(Rename, {"data_item"}, Items, {"data_item"}, "Items", JoinKind.Inner),
+		    AddShortName = Table.ExpandTableColumn(KeepItems, "Items", {"measure_name"}),
+		    // * means masked. Mark it first, then change it to null (not 0)
+		    AddMasked = Table.AddColumn(AddShortName, "is_masked", each if [value] = "*" then 1 else 0, Int64.Type),
+		    StarToNull = Table.ReplaceValue(AddMasked, "*", null, Replacer.ReplaceValue, {"value"}),
+		    Types = Table.TransformColumnTypes(StarToNull, {{"quarter_end", type date}, {"value", type number}, {"class_name", type text}, {"class_category", type text}, {"class_group", type text}, {"state_name", type text}}),
+		    // APRA shows costs as minus numbers, so multiply by -1
+		    PositiveCosts = Table.AddColumn(Types, "amount", each if [measure_name] = "claims" or [measure_name] = "expense" then [value] * -1 else [value], type number),
+		    Result = Table.SelectColumns(PositiveCosts, {"quarter_end", "class_name", "class_category", "class_group", "state_name", "measure_name", "amount", "is_masked"})
+		in
+		    Result
+
+// ===== dim_quarter =====
+				let
+				    Source = Table.Distinct(Table.SelectColumns(RawData, {"quarter_end"})),
+				    Label = Table.AddColumn(Source, "quarter_label", each Date.ToText([quarter_end], "MMM yyyy", "en-US"), type text),
+				    // Australian financial year ends on 30 June
+				    FinancialYear = Table.AddColumn(Label, "financial_year", each "FY" & Text.From(Date.Year([quarter_end]) + (if Date.Month([quarter_end]) > 6 then 1 else 0)), type text),
+				    Season = Table.AddColumn(FinancialYear, "season", each if Date.Month([quarter_end]) = 12 or Date.Month([quarter_end]) = 3 then "Storm" else "Cool", type text)
+				in
+				    Season
+
+// ===== dim_class =====
+				let
+				    Source = Table.Distinct(Table.SelectColumns(RawData, {"class_name", "class_category", "class_group"}))
+				in
+				    Source
+
+// ===== dim_state =====
+				let
+				    Source = #table(type table [state_name = text, state_code = text], {
+				        {"New South Wales", "NSW"}, {"Victoria", "VIC"}, {"Queensland", "QLD"}, {"Western Australia", "WA"},
+				        {"South Australia", "SA"}, {"Tasmania", "TAS"}, {"Northern Territory", "NT"}, {"Australian Capital Territory", "ACT"}})
+				in
+				    Source
+
+// ===== fact_national =====
+				let
+				    NationalRows = Table.SelectRows(RawData, each [state_name] = null),
+				    KeepColumns = Table.SelectColumns(NationalRows, {"quarter_end", "class_name", "measure_name", "amount"}),
+				    Pivot = Table.Pivot(KeepColumns, {"revenue", "claims", "expense", "service_result"}, "measure_name", "amount"),
+				    Types = Table.TransformColumnTypes(Pivot, {{"revenue", type number}, {"claims", type number}, {"expense", type number}, {"service_result", type number}})
+				in
+				    Types
+
+// ===== fact_state =====
+				let
+				    StateRows = Table.SelectRows(RawData, each [state_name] <> null),
+				    KeepColumns = Table.SelectColumns(StateRows, {"quarter_end", "class_name", "state_name", "measure_name", "amount"}),
+				    Pivot = Table.Pivot(KeepColumns, {"revenue", "claims"}, "measure_name", "amount"),
+				    Types = Table.TransformColumnTypes(Pivot, {{"revenue", type number}, {"claims", type number}})
+				in
+				    Types
+
+// ===== data_quality =====
+				let
+				    AddArea = Table.AddColumn(RawData, "area", each if [state_name] = null then "National" else [state_name], type text),
+				    AddName = Table.AddColumn(AddArea, "full_name", each (if [state_name] = null then "National " else "State ") & Text.Replace([measure_name], "_", " "), type text),
+				    KeepColumns = Table.SelectColumns(AddName, {"quarter_end", "class_name", "area", "full_name", "is_masked"}),
+				    Rename = Table.RenameColumns(KeepColumns, {{"full_name", "measure_name"}})
+				in
+				    Rename
