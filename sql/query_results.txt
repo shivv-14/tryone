@@ -1,0 +1,107 @@
++------------+----------------+--------------------+-------------------+
+| revenue_bn | loss_ratio_pct | combined_ratio_pct | service_result_bn |
++------------+----------------+--------------------+-------------------+
+|      187.9 |           64.8 |               81.4 |              34.6 |
++------------+----------------+--------------------+-------------------+
++---------------+--------+----------------+------------------+
+| quarter_label | season | loss_ratio_pct | change_in_points |
++---------------+--------+----------------+------------------+
+| Dec 2023      | Storm  |           73.5 |             NULL |
+| Mar 2024      | Storm  |           62.8 |            -10.7 |
+| Jun 2024      | Cool   |           59.6 |             -3.2 |
+| Sep 2024      | Cool   |           60.1 |              0.5 |
+| Dec 2024      | Storm  |           60.9 |              0.8 |
+| Mar 2025      | Storm  |           76.8 |             15.9 |
+| Jun 2025      | Cool   |           56.0 |            -20.8 |
+| Sep 2025      | Cool   |           58.5 |              2.4 |
+| Dec 2025      | Storm  |           81.3 |             22.9 |
+| Mar 2026      | Storm  |           66.1 |            -15.3 |
+| Jun 2026      | Cool   |           57.4 |             -8.7 |
++---------------+--------+----------------+------------------+
++----------+------------------------------+--------------------+
+| position | class_name                   | combined_ratio_pct |
++----------+------------------------------+--------------------+
+|        1 | Commercial motor             |               90.0 |
+|        2 | CTP                          |               88.5 |
+|        3 | Employers liability          |               88.4 |
+|        4 | Domestic motor               |               86.1 |
+|        5 | Householders                 |               85.7 |
+|        6 | Other direct                 |               84.4 |
+|        7 | Travel                       |               83.6 |
+|        8 | Public and product liability |               82.3 |
+|        9 | Professional indemnity       |               80.5 |
+|       10 | Consumer credit              |               79.1 |
+|       11 | Marine and aviation          |               77.0 |
+|       12 | Fire and ISR                 |               67.9 |
+|       13 | Cyber                        |               63.6 |
+|       14 | Other accident               |               63.4 |
+|       15 | Directors and officers       |               32.1 |
+|       16 | Mortgage                     |               12.4 |
++----------+------------------------------+--------------------+
++------------------------------+----------------------+---------------------+
+| state_name                   | storm_loss_ratio_pct | cool_loss_ratio_pct |
++------------------------------+----------------------+---------------------+
+| Queensland                   |                172.2 |                30.3 |
+| Northern Territory           |                139.1 |                35.0 |
+| Victoria                     |                 65.5 |                46.6 |
+| Australian Capital Territory |                 63.4 |                23.7 |
+| New South Wales              |                 55.7 |                44.1 |
+| South Australia              |                 52.5 |                37.0 |
+| Western Australia            |                 51.0 |                66.9 |
+| Tasmania                     |                 49.1 |                53.8 |
++------------------------------+----------------------+---------------------+
++------------------------------+--------------------+-------------------+-------------+
+| class_name                   | combined_ratio_pct | quarters_over_100 | watch_level |
++------------------------------+--------------------+-------------------+-------------+
+| Commercial motor             |               90.0 |                 0 | High        |
+| Householders                 |               85.7 |                 3 | High        |
+| Other direct                 |               84.4 |                 2 | High        |
+| CTP                          |               88.5 |                 1 | Medium      |
+| Employers liability          |               88.4 |                 1 | Medium      |
+| Domestic motor               |               86.1 |                 0 | Medium      |
+| Public and product liability |               82.3 |                 1 | Medium      |
+| Professional indemnity       |               80.5 |                 1 | Medium      |
+| Consumer credit              |               79.1 |                 1 | Medium      |
+| Travel                       |               83.6 |                 0 | Low         |
+| Marine and aviation          |               77.0 |                 0 | Low         |
+| Fire and ISR                 |               67.9 |                 0 | Low         |
+| Cyber                        |               63.6 |                 0 | Low         |
+| Other accident               |               63.4 |                 0 | Low         |
+| Directors and officers       |               32.1 |                 0 | Low         |
+| Mortgage                     |               12.4 |                 0 | Low         |
++------------------------------+--------------------+-------------------+-------------+
++----------+------------------------------+------------+-------------+-----------------+
+| position | class_name                   | lowest_pct | highest_pct | movement_points |
++----------+------------------------------+------------+-------------+-----------------+
+|        1 | Consumer credit              |      -28.6 |       157.1 |            51.2 |
+|        2 | Householders                 |       33.9 |       118.7 |            28.8 |
+|        3 | Cyber                        |       27.1 |       103.8 |            23.6 |
+|        4 | Directors and officers       |       26.0 |        69.6 |            12.1 |
+|        5 | Fire and ISR                 |       33.6 |        69.0 |            11.0 |
+|        6 | Other direct                 |       41.7 |        78.8 |            11.0 |
+|        7 | Other accident               |       36.7 |        75.1 |            10.0 |
+|        8 | Professional indemnity       |       55.2 |        80.0 |             8.7 |
+|        9 | Marine and aviation          |       49.0 |        68.3 |             6.3 |
+|       10 | CTP                          |       82.9 |       100.7 |             6.1 |
+|       11 | Mortgage                     |        6.9 |        23.8 |             5.7 |
+|       12 | Domestic motor               |       60.8 |        79.5 |             5.5 |
+|       13 | Commercial motor             |       58.6 |        76.8 |             5.1 |
+|       14 | Travel                       |       40.4 |        55.2 |             4.7 |
+|       15 | Employers liability          |       70.6 |        84.2 |             4.1 |
+|       16 | Public and product liability |       48.9 |        61.2 |             3.7 |
++----------+------------------------------+------------+-------------+-----------------+
++------------------+--------------------+--------------------------------+
+| combined_now_pct | combined_after_pct | claims_rise_that_gives_100_pct |
++------------------+--------------------+--------------------------------+
+|             81.5 |               88.0 |                           28.4 |
++------------------+--------------------+--------------------------------+
++-------------------------+--------------+---------------+------------+
+| measure                 | total_values | masked_values | masked_pct |
++-------------------------+--------------+---------------+------------+
+| State claims            |         1408 |           143 |       10.2 |
+| National expense        |          176 |            11 |        6.3 |
+| State revenue           |         1408 |            43 |        3.1 |
+| National service result |          176 |             5 |        2.8 |
+| National claims         |          176 |             2 |        1.1 |
+| National revenue        |          176 |             0 |        0.0 |
++-------------------------+--------------+---------------+------------+
