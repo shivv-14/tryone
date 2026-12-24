@@ -1,0 +1,6 @@
+# keep Unix line ends, so LOAD DATA reads the CSV files correctly on Windows
+*.csv text eol=lf
+*.sql text eol=lf
+*.pbix binary
+*.xlsx binary
+*.png binary

@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# secrets
+.env
+*.key
+*.pem
+
+# Power BI local files
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# system and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+~$*
